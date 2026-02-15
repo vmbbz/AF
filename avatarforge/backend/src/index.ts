@@ -8,7 +8,13 @@ import express from 'express';
 dotenv.config();
 
 const connection = new Connection(process.env.SOLANA_RPC_URL!, 'confirmed');
-const bundlrClient = new bundlr.default(process.env.BUNDLR_NODE!, 'solana', Keypair.fromSecretKey(new Uint8Array(JSON.parse(process.env.PRIVATE_KEY || "[]"))));
+const secretKey = new Uint8Array(JSON.parse(process.env.PRIVATE_KEY || "[]"));
+const bundlrClient = new bundlr.default(
+  process.env.BUNDLR_NODE!,
+  'solana',
+  secretKey, // Pass secretKey directly to Bundlr
+  { providerUrl: process.env.SOLANA_RPC_URL }
+);
 
 // Server setup (e.g., Express for API)
 const app = express();
@@ -41,4 +47,4 @@ app.post('/agent-action', async (req, res) => {
   }
 });
 
-app.listen(3000, () => console.log('Backend running on port 3000'));
+app.listen(3001, () => console.log('Backend running on port 3001'));

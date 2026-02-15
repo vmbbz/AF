@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@400;700;900&display=swap');
+@import './epic-theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global Overrides */
+body {
+    @apply bg-[#05050A] text-white selection:bg-primary-accent/30;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-outfit {
+    font-family: 'Outfit', sans-serif;
+}
