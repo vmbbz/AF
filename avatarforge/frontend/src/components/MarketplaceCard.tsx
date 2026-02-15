@@ -31,87 +31,86 @@ export default function MarketplaceCard({
 
     return (
         <div
-            className="epic-card w-full max-w-sm group"
+            className="epic-card w-full max-w-sm group overflow-hidden"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
             {/* Astra-01 Premium Badges */}
-            <div className="absolute top-6 left-6 z-20 flex flex-col gap-2">
-                <div className="verified-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
+                <div className="verified-badge !px-2 !py-0.5 !text-[8px]">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                     </svg>
                     VERIFIED
                 </div>
                 {isFractionalized && (
-                    <div className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-full text-[9px] font-black tracking-widest uppercase">
+                    <div className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full text-[8px] font-black tracking-widest uppercase">
                         Vaulted
                     </div>
                 )}
             </div>
 
-            <div className="absolute top-6 right-6 z-20">
-                <span className={`text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-widest ${rarity === 'Mythic' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' : 'bg-primary-accent/10 text-primary-accent border border-primary-accent/30'
-                    }`}>
-                    {rarity}
-                </span>
+            <div className="absolute top-4 right-4 z-20">
+                <button
+                    onClick={() => window.open(`https://explorer.solana.com/address/${mintAddressStr}?cluster=devnet`)}
+                    className="bg-white/10 hover:bg-white/20 text-white/60 p-1.5 rounded-lg border border-white/10 transition-all title='View on Explorer'"
+                >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                </button>
             </div>
 
-            {/* Premium 3D Visual Hub */}
-            <div className="relative aspect-[4/5] rounded-[24px] overflow-hidden mb-6 bg-gradient-to-b from-white/2 to-black/40 border border-white/5">
-                <div className="absolute inset-0 z-10">
+            {/* Premium 3D Visual Hub - Refined Height */}
+            <div className="relative aspect-square rounded-[20px] overflow-hidden mb-4 bg-gradient-to-b from-white/2 to-black/40 border border-white/5">
+                <div className="absolute inset-0 z-10 scale-110">
                     <VRMViewer uri={vrmUrl} />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#05050A] via-transparent to-transparent z-15 pointer-events-none"></div>
 
                 {/* Visual Flair */}
-                <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-primary-accent/20 blur-[60px] rounded-full group-hover:bg-primary-accent/40 transition-all duration-1000"></div>
+                <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-primary-accent/10 blur-[60px] rounded-full group-hover:bg-primary-accent/20 transition-all duration-1000"></div>
             </div>
 
             {/* Metadata Info */}
-            <div className="space-y-5 px-1 pb-2">
-                <div>
-                    <h3 className="text-2xl font-black tracking-tight text-white mb-2 font-['Outfit']">{name}</h3>
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs font-medium text-white/40">
-                            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(0,194,255,0.8)]"></span>
-                            PROTOCOL ACTIVE
-                        </div>
-                        {yieldEarned > 0 && (
-                            <div className="text-[11px] text-cyan-400 font-black tabular-nums">
-                                +{yieldEarned.toFixed(2)} SOL YIELD
-                            </div>
-                        )}
+            <div className="space-y-4 px-1 pb-1">
+                <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xl font-black tracking-tight text-white mb-0 truncate font-['Outfit']">{name}</h3>
+                    <span className={`text-[9px] font-black px-3 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap ${rarity === 'Mythic' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' : 'bg-primary-accent/10 text-primary-accent border border-primary-accent/30'
+                        }`}>
+                        {rarity}
+                    </span>
+                </div>
+
+                {/* Stat Grid (Bento Style) - Renamed and Reformatted */}
+                <div className="grid grid-cols-2 gap-2">
+                    <div className="bento-item shadow-none border-white/5 py-1.5">
+                        <div className="stat-label !text-[8px]">Revenue Generated</div>
+                        <div className="stat-value !text-sm">${revenue.toLocaleString()}</div>
+                    </div>
+                    <div className="bento-item shadow-none border-white/5 py-1.5">
+                        <div className="stat-label !text-[8px]">Sites Active</div>
+                        <div className="stat-value !text-sm">{activeNodes === 0 ? "0" : activeNodes.toString()}</div>
+                    </div>
+                    <div className="bento-item shadow-none border-white/5 py-1.5">
+                        <div className="stat-label !text-[8px]">Token Type</div>
+                        <div className="stat-value !text-[10px] uppercase tracking-tight">{isFractionalized ? 'FRACTIONAL' : 'UTILITY NFT'}</div>
+                    </div>
+                    <div className="bento-item shadow-none border-white/5 py-1.5">
+                        <div className="stat-label !text-[8px]">Engagements</div>
+                        <div className="stat-value !text-sm">{usageCount.toLocaleString()}</div>
                     </div>
                 </div>
 
-                {/* Stat Grid (Bento Style) */}
-                <div className="grid grid-cols-2 gap-3">
-                    <div className="bento-item">
-                        <div className="stat-label">Lifetime Revenue</div>
-                        <div className="stat-value">${revenue.toLocaleString()}</div>
-                    </div>
-                    <div className="bento-item">
-                        <div className="stat-label">Active Nodes</div>
-                        <div className="stat-value">{activeNodes.toString().padStart(2, '0')}</div>
-                    </div>
-                    <div className="bento-item">
-                        <div className="stat-label">Ownership</div>
-                        <div className="stat-value text-base">{isFractionalized ? 'FRACTIONAL' : 'FULL CUSTODY'}</div>
-                    </div>
-                    <div className="bento-item">
-                        <div className="stat-label">Engagements</div>
-                        <div className="stat-value">{usageCount.toLocaleString()}</div>
-                    </div>
-                </div>
-
-                <div className="pt-4 border-t border-white/5 space-y-3">
+                <div className="pt-3 border-t border-white/10 space-y-2">
                     <div className="flex gap-2">
                         <input
                             id={`site-id-${name}`}
                             type="text"
-                            placeholder="Site ID"
-                            className="bg-white/5 border border-white/10 rounded-lg p-2 text-xs flex-1 focus:border-primary-accent outline-none"
+                            placeholder="Register Site ID"
+                            className="bg-white/5 border border-white/10 rounded-lg p-2 text-xs flex-1 focus:border-primary-accent outline-none text-white/60"
                         />
                         <button
                             onClick={async () => {
@@ -164,34 +163,30 @@ export default function MarketplaceCard({
                                     alert(`Failed: ${e.message}`);
                                 }
                             }}
-                            className="bg-primary-accent hover:bg-primary-accent/80 text-black px-4 py-2 rounded-lg text-xs font-bold transition-all"
+                            className="bg-primary-accent hover:bg-primary-accent/80 text-black px-4 py-2 rounded-lg text-xs font-black transition-all"
                         >
                             EQUIP
                         </button>
                     </div>
 
-                    {/* Tokenomics Actions */}
                     <div className="flex gap-2">
-                        {isFractionalized && (
+                        {isFractionalized ? (
                             <button
-                                onClick={() => alert("Claiming Accumulated SOL Yield...")}
-                                className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all"
+                                onClick={() => alert("Acquiring 0.1% Share in Vault...")}
+                                className="flex-1 bg-primary-accent/10 hover:bg-primary-accent/20 border border-primary-accent/20 text-primary-accent py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
                             >
-                                Claim Yield
+                                Buy Shares
+                            </button>
+                        ) : (
+                            <button
+                                onClick={() => alert("Initiating On-Chain Fractionalization...")}
+                                className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                            >
+                                Fractionalize
                             </button>
                         )}
-                        <button
-                            onClick={() => alert("Fractionalization Workflow Initiated: Splitting into 1,000 Shares...")}
-                            className="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all"
-                        >
-                            {isFractionalized ? 'Buy Shares' : 'Fractionalize'}
-                        </button>
                     </div>
                 </div>
-
-                <button className="w-full bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold py-3 rounded-xl transition-all active:scale-95">
-                    REVENUE REPORT
-                </button>
             </div>
         </div>
     );

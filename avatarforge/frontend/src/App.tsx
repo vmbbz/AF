@@ -25,6 +25,9 @@ function App() {
                         const nft = await metaplex.nfts().load({ metadata }).catch(() => null);
                         if (!nft || !nft.mint || !nft.mint.address) return null;
 
+                        // Debug: Log complete metadata for diagnostics
+                        console.log(`🔍 [METADATA] ${nft.name}:`, nft.json);
+
                         const activeNodes = (nft.json?.attributes as any[] || []).filter(
                             (a: any) => a.trait_type === "Equipped To"
                         ).length;
@@ -93,21 +96,45 @@ function App() {
     return (
         <div className="min-h-screen bg-[#0A0A0B] p-8 text-white">
             <div className="max-w-7xl mx-auto space-y-12">
-                <header className="flex justify-between items-end border-b border-white/5 pb-8">
-                    <div>
-                        <div className="text-[10px] text-primary-accent font-bold tracking-[0.2em] mb-4">SOLANA MAINNET // 2026 ALPHA</div>
-                        <h1 className="text-5xl font-extrabold tracking-tighter mb-2">
-                            AVATAR<span className="text-primary-accent">FORGE</span>
-                        </h1>
-                        <p className="text-white/40 text-lg">Autonomous Identity Marketplace</p>
+                <header className="flex justify-between items-start border-b border-white/5 pb-8 relative">
+                    <div className="flex gap-6 items-center">
+                        {/* Circus Mask Logo */}
+                        <div className="w-16 h-16 bg-gradient-to-br from-[#14F195] via-[#4801FF] to-[#9945FF] rounded-2xl flex items-center justify-center p-3 shadow-[0_0_30px_rgba(72,1,255,0.3)]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
+                                <path d="M12 2a10 10 0 0 0-10 10c0 5.522 4.478 10 10 10s10-4.478 10-10A10 10 0 0 0 12 2Z" />
+                                <path d="M12 18a6 6 0 0 0 0-12 6 6 0 0 0 0 12Z" />
+                                <path d="M8 11v1" />
+                                <path d="M16 11v1" />
+                                <path d="M10 15h4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 className="text-5xl font-black tracking-tighter leading-none mb-1">
+                                AVATAR <span className="bg-gradient-to-r from-[#14F195] via-[#4801FF] to-[#9945FF] bg-clip-text text-transparent">FORGE</span>
+                            </h1>
+                            <div className="flex items-center gap-4">
+                                <p className="text-white/40 font-medium tracking-wide flex items-center gap-2">
+                                    Autonomous Identity Infrastructure
+                                    <span className="w-1 h-1 rounded-full bg-white/20"></span>
+                                    <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded border border-white/10 uppercase tracking-widest text-primary-accent">
+                                        Protocol Active // 2026
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
                     </div>
-                    <div className="flex gap-4">
-                        <button className="bg-white/5 hover:bg-white/10 px-6 py-3 rounded-xl border border-white/10 font-bold transition-all">
-                            PORTFOLIO
-                        </button>
-                        <button className="bg-primary-accent hover:bg-primary-accent/80 text-black px-6 py-3 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(0,194,255,0.3)]">
-                            CONNECT WALLET
-                        </button>
+                    <div className="flex flex-col items-end gap-3">
+                        <div className="flex gap-3">
+                            <button className="bg-white/5 hover:bg-white/10 px-5 py-2.5 rounded-lg border border-white/10 text-xs font-black tracking-widest transition-all">
+                                PORTFOLIO
+                            </button>
+                            <button className="bg-primary-accent hover:bg-primary-accent/80 text-black px-5 py-2.5 rounded-lg text-xs font-black tracking-widest transition-all shadow-[0_0_20px_rgba(0,194,255,0.3)]">
+                                CONNECT WALLET
+                            </button>
+                        </div>
+                        <div className="text-[10px] text-white/30 font-bold tracking-widest uppercase">
+                            SOLANA GRAVEYARD HACKATHON // 12-18 FEB 2026
+                        </div>
                     </div>
                 </header>
 
