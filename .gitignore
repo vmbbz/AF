@@ -1,0 +1,24 @@
+# General
+node_modules/
+.env
+.env.*
+dist/
+build/
+.DS_Store
+
+# Solana / Wallet (Sensitive)
+*.json
+!package.json
+!tsconfig.json
+!Anchor.toml
+!package-lock.json
+wallet-info.md
+test-wallet.json
+
+# Anchor / Smart Contracts
+target/
+.anchor/
+
+# Next.js
+.next/
+out/
