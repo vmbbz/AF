@@ -25,10 +25,24 @@ function App() {
                         const nft = await metaplex.nfts().load({ metadata }).catch(() => null);
                         if (!nft || !nft.mint || !nft.mint.address) return null;
 
-                        // Debug: Log complete metadata for diagnostics
-                        console.log(`🔍 [METADATA] ${nft.name}:`, nft.json);
+                        let nftJson = nft.json;
 
-                        const activeNodes = (nft.json?.attributes as any[] || []).filter(
+                        // Metadata Recovery Logic (Metaplex sometimes fails to fetch JSON automatically)
+                        if (!nftJson && metadata.uri) {
+                            try {
+                                const fetchUri = metadata.uri.replace('arweave.net', 'devnet.irys.xyz');
+                                const resp = await fetch(fetchUri);
+                                nftJson = await resp.json();
+                                console.log(`🔄 [RECOVERY] Fetched JSON via Irys for ${nft.name}`);
+                            } catch (e) {
+                                console.error(`💀 [FAILURE] Could not recover JSON for ${nft.name}:`, e);
+                            }
+                        }
+
+                        // Debug: Log resolved metadata for diagnostics
+                        console.log(`🔍 [METADATA] ${nft.name}:`, nftJson);
+
+                        const activeNodes = (nftJson?.attributes as any[] || []).filter(
                             (a: any) => a.trait_type === "Equipped To"
                         ).length;
 
@@ -56,7 +70,7 @@ function App() {
                             console.warn(`State resolution failed for ${nft.name}:`, err);
                         }
 
-                        let vrmUrl = (nft.json as any)?.animation_url || (nft.json as any)?.image;
+                        let vrmUrl = (nftJson as any)?.animation_url || (nftJson as any)?.image;
                         if (vrmUrl && typeof vrmUrl === 'string' && vrmUrl.includes('arweave.net')) {
                             vrmUrl = vrmUrl.replace('arweave.net', 'devnet.irys.xyz');
                         } else if (!vrmUrl || (typeof vrmUrl === 'string' && vrmUrl.includes('placeholder'))) {
@@ -70,7 +84,7 @@ function App() {
                             usageCount: usageCount || 0,
                             revenue: revenue || 0,
                             activeNodes: activeNodes,
-                            rarity: (nft.json as any)?.attributes?.find((a: any) => a.trait_type === "Rarity")?.value || "Common",
+                            rarity: (nftJson as any)?.attributes?.find((a: any) => a.trait_type === "Rarity")?.value || "Common",
                             owners: 1,
                             isFractionalized: isFractionalized,
                             yieldEarned: 0
@@ -110,7 +124,7 @@ function App() {
                         </div>
                         <div>
                             <h1 className="text-5xl font-black tracking-tighter leading-none mb-1">
-                                AVATAR <span className="bg-gradient-to-r from-[#14F195] via-[#4801FF] to-[#9945FF] bg-clip-text text-transparent">FORGE</span>
+                                SOLANA <span className="bg-gradient-to-r from-[#14F195] via-[#4801FF] to-[#9945FF] bg-clip-text text-transparent">FORGE</span>
                             </h1>
                             <div className="flex items-center gap-4">
                                 <p className="text-white/40 font-medium tracking-wide flex items-center gap-2">
