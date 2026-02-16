@@ -75,32 +75,37 @@ export default function MarketplaceCard({
             </div>
 
             {/* Metadata Info */}
-            <div className="space-y-4 px-1 pb-1">
-                <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xl font-black tracking-tight text-white mb-0 truncate font-['Outfit']">{name}</h3>
-                    <span className={`text-[9px] font-black px-3 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap ${rarity === 'Mythic' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' : 'bg-primary-accent/10 text-primary-accent border border-primary-accent/30'
-                        }`}>
-                        {rarity}
-                    </span>
+            <div className="space-y-3 px-1 pb-1">
+                <div className="flex flex-col gap-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-lg font-black tracking-tight text-white mb-0 truncate font-['Outfit']">{name}</h3>
+                        <span className={`text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap ${rarity === 'Mythic' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' : 'bg-primary-accent/10 text-primary-accent border border-primary-accent/30'
+                            }`}>
+                            {rarity}
+                        </span>
+                    </div>
+                    <div className="text-[9px] font-mono text-white/20 tracking-tighter">
+                        {mintAddressStr.slice(0, 6)}...{mintAddressStr.slice(-6)}
+                    </div>
                 </div>
 
                 {/* Stat Grid (Bento Style) - Renamed and Reformatted */}
                 <div className="grid grid-cols-2 gap-2">
-                    <div className="bento-item shadow-none border-white/5 py-1.5">
-                        <div className="stat-label !text-[8px]">Revenue Generated</div>
-                        <div className="stat-value !text-sm">${revenue.toLocaleString()}</div>
+                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
+                        <div className="stat-label !text-[7px]">Revenue</div>
+                        <div className="stat-value !text-xs tabular-nums">${Math.floor(revenue).toLocaleString()}</div>
                     </div>
-                    <div className="bento-item shadow-none border-white/5 py-1.5">
-                        <div className="stat-label !text-[8px]">Sites Active</div>
-                        <div className="stat-value !text-sm">{activeNodes === 0 ? "0" : activeNodes.toString()}</div>
+                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
+                        <div className="stat-label !text-[7px]">Sites Active</div>
+                        <div className="stat-value !text-xs tabular-nums">{Math.max(0, activeNodes).toString()}</div>
                     </div>
-                    <div className="bento-item shadow-none border-white/5 py-1.5">
-                        <div className="stat-label !text-[8px]">Token Type</div>
-                        <div className="stat-value !text-[10px] uppercase tracking-tight">{isFractionalized ? 'FRACTIONAL' : 'UTILITY NFT'}</div>
+                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
+                        <div className="stat-label !text-[7px]">Token Type</div>
+                        <div className="stat-value !text-[8px] uppercase tracking-tight">{isFractionalized ? 'FRACTIONAL' : 'UTILITY NFT'}</div>
                     </div>
-                    <div className="bento-item shadow-none border-white/5 py-1.5">
-                        <div className="stat-label !text-[8px]">Engagements</div>
-                        <div className="stat-value !text-sm">{usageCount.toLocaleString()}</div>
+                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
+                        <div className="stat-label !text-[7px]">Usage</div>
+                        <div className="stat-value !text-xs tabular-nums">{Math.max(0, usageCount).toLocaleString()}</div>
                     </div>
                 </div>
 

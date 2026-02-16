@@ -17,11 +17,14 @@ function App() {
                 const creatorAddress = new PublicKey("APmrc61KmEtuFMvanXjq7pv11QYT1S9zJhW6PEJVPhwi");
                 console.log(`📡 Scanning Solana for Creator: ${creatorAddress.toBase58()}`);
                 const nfts = await metaplex.nfts().findAllByCreator({ creator: creatorAddress });
-                console.log(`🔍 Found ${nfts.length} potential NFT assets.`);
+                console.log(`🔍 [DISCOVERY] Found ${nfts.length} NFTs for Creator ${creatorAddress.toBase58()}:`,
+                    nfts.map(n => ({ name: n.name, mint: (n as any).mintAddress?.toBase58() })));
 
                 const results = await Promise.all(nfts.map(async (metadata: any) => {
                     try {
-                        console.log(`📦 Loading high-fidelity metadata for: ${metadata.name}`);
+                        const mintAddr = (metadata as any).mintAddress?.toBase58() || "Unknown Mint";
+                        console.log(`📦 [PIPELINE] Processing NFT: ${metadata.name} (${mintAddr}) from URI: ${metadata.uri}`);
+
                         const nft = await metaplex.nfts().load({ metadata }).catch(() => null);
                         if (!nft || !nft.mint || !nft.mint.address) return null;
 
@@ -29,18 +32,22 @@ function App() {
 
                         // Metadata Recovery Logic (Metaplex sometimes fails to fetch JSON automatically)
                         if (!nftJson && metadata.uri) {
+                            console.log(`📡 [DIAGNOSTIC] ${nft.name} has no local JSON. Attempting fetch from: ${metadata.uri}`);
                             try {
                                 const fetchUri = metadata.uri.replace('arweave.net', 'devnet.irys.xyz');
                                 const resp = await fetch(fetchUri);
+                                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                                 nftJson = await resp.json();
-                                console.log(`🔄 [RECOVERY] Fetched JSON via Irys for ${nft.name}`);
-                            } catch (e) {
-                                console.error(`💀 [FAILURE] Could not recover JSON for ${nft.name}:`, e);
+                                console.log(`✅ [RECOVERY] Success for ${nft.name}:`, nftJson);
+                            } catch (e: any) {
+                                console.error(`💀 [FAILURE] Recovery failed for ${nft.name}. Error: ${e.message}`);
                             }
                         }
 
-                        // Debug: Log resolved metadata for diagnostics
-                        console.log(`🔍 [METADATA] ${nft.name}:`, nftJson);
+                        // Debug: Final state of metadata
+                        if (!nftJson) {
+                            console.error(`❌ [CRITICAL] ${nft.name} metadata is still NULL after recovery attempt.`);
+                        }
 
                         const activeNodes = (nftJson?.attributes as any[] || []).filter(
                             (a: any) => a.trait_type === "Equipped To"
@@ -70,20 +77,22 @@ function App() {
                             console.warn(`State resolution failed for ${nft.name}:`, err);
                         }
 
-                        let vrmUrl = (nftJson as any)?.animation_url || (nftJson as any)?.image;
+                        let vrmUrl = (nftJson as any)?.animation_url || (nftJson as any)?.image || "";
+
+                        // Standardize Irys Gateway Resolution
                         if (vrmUrl && typeof vrmUrl === 'string' && vrmUrl.includes('arweave.net')) {
                             vrmUrl = vrmUrl.replace('arweave.net', 'devnet.irys.xyz');
-                        } else if (!vrmUrl || (typeof vrmUrl === 'string' && vrmUrl.includes('placeholder'))) {
-                            vrmUrl = "https://devnet.irys.xyz/AzysFvTQxAerX4knnfcqMoPWWng8qVyVJHBEKJ1FH1tA";
                         }
+
+                        console.log(`🎬 [RENDER] ${nft.name} final URI: ${vrmUrl || "EMPTY"}`);
 
                         return {
                             name: nft.name || "Unknown Avatar",
                             vrmUrl: vrmUrl,
-                            mintAddress: nft.mint.address.toBase58(),
+                            mintAddress: mintAddr,
                             usageCount: usageCount || 0,
                             revenue: revenue || 0,
-                            activeNodes: activeNodes,
+                            activeNodes: activeNodes || 0,
                             rarity: (nftJson as any)?.attributes?.find((a: any) => a.trait_type === "Rarity")?.value || "Common",
                             owners: 1,
                             isFractionalized: isFractionalized,
