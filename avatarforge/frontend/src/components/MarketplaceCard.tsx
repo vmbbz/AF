@@ -36,24 +36,25 @@ export default function MarketplaceCard({
             onMouseLeave={() => setIsHovered(false)}
         >
             {/* Astra-01 Premium Badges */}
-            <div className="absolute top-4 left-4 z-20 flex flex-col gap-2">
-                <div className="verified-badge !px-2 !py-0.5 !text-[8px]">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <div className="absolute top-6 left-6 z-20 flex flex-col gap-2">
+                <div className="verified-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                     </svg>
                     VERIFIED
                 </div>
                 {isFractionalized && (
-                    <div className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-full text-[8px] font-black tracking-widest uppercase">
+                    <div className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-full text-[9px] font-black tracking-widest uppercase">
                         Vaulted
                     </div>
                 )}
             </div>
 
-            <div className="absolute top-4 right-4 z-20">
+            <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
                 <button
                     onClick={() => window.open(`https://explorer.solana.com/address/${mintAddressStr}?cluster=devnet`)}
-                    className="bg-white/10 hover:bg-white/20 text-white/60 p-1.5 rounded-lg border border-white/10 transition-all title='View on Explorer'"
+                    className="bg-white/10 hover:bg-white/20 text-white/60 p-1.5 rounded-lg border border-white/10 transition-all"
+                    title="View on Explorer"
                 >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -61,51 +62,55 @@ export default function MarketplaceCard({
                         <line x1="10" y1="14" x2="21" y2="3" />
                     </svg>
                 </button>
+                <span className={`text-[10px] font-black px-4 py-1 rounded-full uppercase tracking-widest ${rarity === 'Mythic' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' : 'bg-primary-accent/10 text-primary-accent border border-primary-accent/30'
+                    }`}>
+                    {rarity}
+                </span>
             </div>
 
-            {/* Premium 3D Visual Hub - Refined Height */}
-            <div className="relative aspect-square rounded-[20px] overflow-hidden mb-4 bg-gradient-to-b from-white/2 to-black/40 border border-white/5">
+            {/* Premium 3D Visual Hub - Restored Proportions */}
+            <div className="relative aspect-[4/5] rounded-[24px] overflow-hidden mb-6 bg-gradient-to-b from-white/2 to-black/40 border border-white/5">
                 <div className="absolute inset-0 z-10 scale-110">
                     <VRMViewer uri={vrmUrl} />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#05050A] via-transparent to-transparent z-15 pointer-events-none"></div>
 
                 {/* Visual Flair */}
-                <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-primary-accent/10 blur-[60px] rounded-full group-hover:bg-primary-accent/20 transition-all duration-1000"></div>
+                <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-primary-accent/20 blur-[60px] rounded-full group-hover:bg-primary-accent/40 transition-all duration-1000"></div>
             </div>
 
             {/* Metadata Info */}
-            <div className="space-y-3 px-1 pb-1">
-                <div className="flex flex-col gap-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-lg font-black tracking-tight text-white mb-0 truncate font-['Outfit']">{name}</h3>
-                        <span className={`text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest whitespace-nowrap ${rarity === 'Mythic' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30' : 'bg-primary-accent/10 text-primary-accent border border-primary-accent/30'
-                            }`}>
-                            {rarity}
-                        </span>
-                    </div>
-                    <div className="text-[9px] font-mono text-white/20 tracking-tighter">
-                        {mintAddressStr.slice(0, 6)}...{mintAddressStr.slice(-6)}
+            <div className="space-y-5 px-1 pb-2">
+                <div>
+                    <h3 className="text-2xl font-black tracking-tight text-white mb-2 font-['Outfit']">{name}</h3>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-xs font-medium text-white/40">
+                            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(0,194,255,0.8)]"></span>
+                            PROTOCOL ACTIVE
+                        </div>
+                        <div className="text-[9px] font-mono text-white/20 tracking-tighter">
+                            {mintAddressStr.slice(0, 6)}...{mintAddressStr.slice(-6)}
+                        </div>
                     </div>
                 </div>
 
-                {/* Stat Grid (Bento Style) - Renamed and Reformatted */}
-                <div className="grid grid-cols-2 gap-2">
-                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
-                        <div className="stat-label !text-[7px]">Revenue</div>
-                        <div className="stat-value !text-xs tabular-nums">${Math.floor(revenue).toLocaleString()}</div>
+                {/* Stat Grid (Bento Style) - Restored Boldness */}
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="bento-item">
+                        <div className="stat-label">Lifetime Revenue</div>
+                        <div className="stat-value tabular-nums">${Math.floor(revenue).toLocaleString()}</div>
                     </div>
-                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
-                        <div className="stat-label !text-[7px]">Sites Active</div>
-                        <div className="stat-value !text-xs tabular-nums">{Math.max(0, activeNodes).toString()}</div>
+                    <div className="bento-item">
+                        <div className="stat-label">Active Nodes</div>
+                        <div className="stat-value tabular-nums">{activeNodes.toString().padStart(2, '0')}</div>
                     </div>
-                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
-                        <div className="stat-label !text-[7px]">Token Type</div>
-                        <div className="stat-value !text-[8px] uppercase tracking-tight">{isFractionalized ? 'FRACTIONAL' : 'UTILITY NFT'}</div>
+                    <div className="bento-item">
+                        <div className="stat-label">Ownership</div>
+                        <div className="stat-value text-[10px] uppercase font-black tracking-tight">{isFractionalized ? 'FRACTIONAL' : 'FULL CUSTODY'}</div>
                     </div>
-                    <div className="bento-item shadow-none border-white/5 py-1 min-h-0">
-                        <div className="stat-label !text-[7px]">Usage</div>
-                        <div className="stat-value !text-xs tabular-nums">{Math.max(0, usageCount).toLocaleString()}</div>
+                    <div className="bento-item">
+                        <div className="stat-label">Engagements</div>
+                        <div className="stat-value tabular-nums">{usageCount.toLocaleString()}</div>
                     </div>
                 </div>
 

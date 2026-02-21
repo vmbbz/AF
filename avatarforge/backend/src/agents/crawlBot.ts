@@ -1,5 +1,5 @@
 import { ChatAnthropic } from '@langchain/anthropic';
-import { Tool } from 'langchain/tools';
+import { Tool } from '@langchain/core/tools';
 import { AgentExecutor, createReactAgent } from 'langchain/agents';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { Program } from '@coral-xyz/anchor';
@@ -31,7 +31,7 @@ class MarketplaceCrawlTool extends Tool {
     });
 
     // Filter based on input
-    const matches = avatars.filter(avatar => 
+    const matches = avatars.filter(avatar =>
       // Example filter: uri contains keywords, price simulation
       avatar.uri.includes(filters.keyword) && !avatar.is_rented
     );
@@ -46,16 +46,16 @@ class MarketplaceCrawlTool extends Tool {
 }
 
 export async function crawlBot(query: string, connection: Connection, programId: PublicKey) {
-  const model = new ChatAnthropic({ 
+  const model = new ChatAnthropic({
     modelName: "claude-3-sonnet-20240229",
     temperature: 0.1
   }) as any;
   model.getName = () => "anthropic";
-  
+
   const tools = [new MarketplaceCrawlTool(connection, programId)];
   const prompt = PromptTemplate.fromTemplate("You are a helpful assistant that searches for VRM avatars in the AvatarForge marketplace.");
-  const agent = await createReactAgent({ 
-    llm: model, 
+  const agent = await createReactAgent({
+    llm: model,
     tools,
     prompt
   });

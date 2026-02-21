@@ -30,23 +30,28 @@ function App() {
 
                         let nftJson = nft.json;
 
-                        // Metadata Recovery Logic (Metaplex sometimes fails to fetch JSON automatically)
-                        if (!nftJson && metadata.uri) {
-                            console.log(`📡 [DIAGNOSTIC] ${nft.name} has no local JSON. Attempting fetch from: ${metadata.uri}`);
+                        // 🔍 Metadata Source Resolution (Metaplex First)
+                        if (nftJson) {
+                            console.log(`💎 [METADATA_LOADED] ${nft.name} (${mintAddr}) from Metaplex Storage`);
+                        } else if (metadata.uri && !metadata.uri.includes('placeholder')) {
+                            // Only recover if Metaplex failed but a valid URI exists
+                            console.log(`📡 [RECOVERY] Metaplex missing JSON for ${nft.name}. Fetching raw: ${metadata.uri}`);
                             try {
                                 const fetchUri = metadata.uri.replace('arweave.net', 'devnet.irys.xyz');
                                 const resp = await fetch(fetchUri);
-                                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                                nftJson = await resp.json();
-                                console.log(`✅ [RECOVERY] Success for ${nft.name}:`, nftJson);
+                                if (resp.ok) {
+                                    nftJson = await resp.json();
+                                    console.log(`✨ [RECOVERY_SUCCESS] ${nft.name} data restored via Arweave Direct.`);
+                                }
                             } catch (e: any) {
-                                console.error(`💀 [FAILURE] Recovery failed for ${nft.name}. Error: ${e.message}`);
+                                if (!mintAddr.startsWith("Fo7c")) {
+                                    console.error(`💀 [RECOVERY_FAILED] ${nft.name}: ${e.message}`);
+                                }
                             }
                         }
 
-                        // Debug: Final state of metadata
                         if (!nftJson) {
-                            console.error(`❌ [CRITICAL] ${nft.name} metadata is still NULL after recovery attempt.`);
+                            console.warn(`⚠️ [DATA_GAP] ${nft.name} (${mintAddr}) has NO metadata. Manual audit required.`);
                         }
 
                         const activeNodes = (nftJson?.attributes as any[] || []).filter(
@@ -58,23 +63,28 @@ function App() {
                         let isFractionalized = false;
 
                         try {
-                            const progIdString = import.meta.env.VITE_PROGRAM_ID || "APmrc61KmEtuFMvanXjq7pv11QYT1S9zJhW6PEJVPhwi";
+                            const progIdString = import.meta.env.VITE_PROGRAM_ID || "xWuM3RKL9EaLBgcwrpaXAVntcADjw59XrqxGoFWdcgj";
                             const [avatarPda] = PublicKey.findProgramAddressSync(
                                 [(window as any).Buffer.from("avatar"), nft.mint.address.toBuffer()],
                                 new PublicKey(progIdString)
                             );
 
+                            console.log(`📡 [STATE_LOOKUP] Searching PDA: ${avatarPda.toBase58()} for Program: ${progIdString}`);
+
                             const accountInfo = await connection.getAccountInfo(avatarPda).catch(() => null);
                             if (accountInfo) {
+                                console.log(`✅ [STATE_FOUND] Verified On-Chain Account for ${nft.name}`);
                                 const data = accountInfo.data;
                                 const uriLen = data.readUInt32LE(8 + 32 + 32);
                                 const usageOffset = 8 + 32 + 32 + 4 + uriLen;
                                 usageCount = Number(data.readBigUInt64LE(usageOffset));
                                 revenue = Number(data.readBigUInt64LE(usageOffset + 8)) / 1e9;
                                 isFractionalized = data[usageOffset + 16] === 1;
+                            } else {
+                                console.warn(`⚠️ [STATE_MISSING] No Avatar Account found at PDA for ${nft.name}`);
                             }
                         } catch (err) {
-                            console.warn(`State resolution failed for ${nft.name}:`, err);
+                            console.warn(`💀 [STATE_ERROR] PDA resolution failed for ${nft.name}:`, err);
                         }
 
                         let vrmUrl = (nftJson as any)?.animation_url || (nftJson as any)?.image || "";
@@ -118,45 +128,32 @@ function App() {
 
     return (
         <div className="min-h-screen bg-[#0A0A0B] p-8 text-white">
-            <div className="max-w-7xl mx-auto space-y-12">
-                <header className="flex justify-between items-start border-b border-white/5 pb-8 relative">
-                    <div className="flex gap-6 items-center">
-                        {/* Circus Mask Logo */}
-                        <div className="w-16 h-16 bg-gradient-to-br from-[#14F195] via-[#4801FF] to-[#9945FF] rounded-2xl flex items-center justify-center p-3 shadow-[0_0_30px_rgba(72,1,255,0.3)]">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-                                <path d="M12 2a10 10 0 0 0-10 10c0 5.522 4.478 10 10 10s10-4.478 10-10A10 10 0 0 0 12 2Z" />
-                                <path d="M12 18a6 6 0 0 0 0-12 6 6 0 0 0 0 12Z" />
-                                <path d="M8 11v1" />
-                                <path d="M16 11v1" />
-                                <path d="M10 15h4" />
-                            </svg>
+            <div className="max-w-7xl mx-auto space-y-16">
+                <header className="flex justify-between items-end border-b border-white/5 pb-10">
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                            <div className="text-[10px] text-primary-accent font-black tracking-[0.3em] uppercase">Autonomous Identity Protocol // ALPHA</div>
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary-accent/30 animate-pulse"></span>
                         </div>
-                        <div>
-                            <h1 className="text-5xl font-black tracking-tighter leading-none mb-1">
-                                SOLANA <span className="bg-gradient-to-r from-[#14F195] via-[#4801FF] to-[#9945FF] bg-clip-text text-transparent">FORGE</span>
-                            </h1>
-                            <div className="flex items-center gap-4">
-                                <p className="text-white/40 font-medium tracking-wide flex items-center gap-2">
-                                    Autonomous Identity Infrastructure
-                                    <span className="w-1 h-1 rounded-full bg-white/20"></span>
-                                    <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded border border-white/10 uppercase tracking-widest text-primary-accent">
-                                        Protocol Active // 2026
-                                    </span>
-                                </p>
-                            </div>
-                        </div>
+                        <h1 className="text-6xl font-black tracking-tighter leading-none">
+                            AVATAR<span className="text-primary-accent">FORGE</span>
+                        </h1>
+                        <p className="text-white/40 text-xl font-medium tracking-tight">On-Chain VRM Liquidity & Management Infrastructure</p>
                     </div>
-                    <div className="flex flex-col items-end gap-3">
-                        <div className="flex gap-3">
-                            <button className="bg-white/5 hover:bg-white/10 px-5 py-2.5 rounded-lg border border-white/10 text-xs font-black tracking-widest transition-all">
+
+                    <div className="flex flex-col items-end gap-6">
+                        <div className="flex gap-4">
+                            <button className="bg-white/5 hover:bg-white/10 px-8 py-4 rounded-xl border border-white/10 text-xs font-black tracking-widest transition-all">
                                 PORTFOLIO
                             </button>
-                            <button className="bg-primary-accent hover:bg-primary-accent/80 text-black px-5 py-2.5 rounded-lg text-xs font-black tracking-widest transition-all shadow-[0_0_20px_rgba(0,194,255,0.3)]">
+                            <button className="bg-primary-accent hover:bg-primary-accent/80 text-black px-8 py-4 rounded-xl text-xs font-black tracking-widest transition-all shadow-[0_0_30px_rgba(0,194,255,0.4)]">
                                 CONNECT WALLET
                             </button>
                         </div>
-                        <div className="text-[10px] text-white/30 font-bold tracking-widest uppercase">
-                            SOLANA GRAVEYARD HACKATHON // 12-18 FEB 2026
+                        <div className="px-4 py-1.5 bg-white/5 rounded-full border border-white/5">
+                            <div className="text-[10px] text-white/30 font-black tracking-[0.1em] uppercase">
+                                SOLANA GRAVEYARD HACKATHON // FEB 2026
+                            </div>
                         </div>
                     </div>
                 </header>
